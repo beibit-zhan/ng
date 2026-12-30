@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Саған жаңа жылдық сыйлық бар</title>
-<meta property="og:title" content="Саған жаңа жылдық сыйлық бар">
-<meta property="og:description" content="Терезедегі қырауды сүртіп, ішіне қара">
+<title>Сізге жаңа жылдық сыйлық бар</title>
+<meta property="og:title" content="Сізге жаңа жылдық сыйлық бар">
+<meta property="og:description" content="Терезедегі қырауды сүртіп, ішіне қараңыз">
 <meta name="theme-color" content="#d3e9e0">
 <style>
 @font-face {
@@ -130,15 +130,16 @@ textarea{resize:vertical;min-height:84px}fieldset{border:0;padding:0;margin:13px
 <label>Кімге<input name="to" maxlength="40" placeholder="Есімі" autocomplete="off"></label>
 <label>Кімнен<input name="from" maxlength="40" placeholder="Сенің есімің" autocomplete="off"></label>
 <label>Тілегің (бос қалса, дайын мәтін тұрады)<textarea name="text" maxlength="300"></textarea></label>
-<fieldset><label><input type="radio" name="f" value="0" checked> «Сен» деп</label><label><input type="radio" name="f" value="1"> «Сіз» деп</label></fieldset>
+<fieldset><label><input type="radio" name="f" value="0"> «Сен» деп</label><label><input type="radio" name="f" value="1" checked> «Сіз» деп</label></fieldset>
 <button class="primary wide">Сілтемені көшіру</button><button type="button" class="soft wide" id="closeShare">Жабу</button>
 <p id="out" role="status"></p></form></dialog>
 <script>
 const $=s=>document.querySelector(s),page=$('#page'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NEW_YEAR=new Date(2027,0,1).getTime();   // жаңа жыл сағаты
-let cfg={to:'',from:'',text:'',f:'0'};
+let cfg={to:'',from:'',text:'',f:'1'};
 function readHash(){try{const m=location.hash.match(/^#s=(.+)/);if(!m)return;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));for(const k in cfg)if(typeof o[k]==='string')cfg[k]=o[k].slice(0,300)}catch{}}
 readHash();
+if(cfg.f==='0')document.title='Саған жаңа жылдық сыйлық бар';
 const T=(sen,siz)=>cfg.f==='1'?siz:sen;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -205,25 +206,30 @@ const fortunes=()=>[
  T('Бір жақсы адаммен танысып, өмірлік дос табасың.','Бір жақсы адаммен танысып, өмірлік дос табасыз.'),
  T('Еңбегің еленіп, мерейің үстем болады.','Еңбегіңіз еленіп, мерейіңіз үстем болады.'),
  T('Тынығуға да уақыт табасың. Бұл да үлкен сыйлық!','Тынығуға да уақыт табасыз. Бұл да үлкен сыйлық!')];
+const questions=()=>[
+ T('Жаңа жылды жақсы көңіл күймен қарсы аласың ба?','Жаңа жылды жақсы көңіл күймен қарсы аласыз ба?'),
+ T('Ескі жылдың ренішін ұмытасың ба?','Ескі жылдың ренішін ұмытасыз ба?'),
+ T('Жаңа жылда көп күлуге уәде бересің бе?','Жаңа жылда көп күлуге уәде бересіз бе?'),
+ T('Аяз атаның сыйлығын алуға дайынсың ба?','Аяз атаның сыйлығын алуға дайынсыз ба?')];
 const letter=()=>T('Ескі жылдың жақсысы жаныңда қалсын, жаңа жыл жаңа қуанышпен келсін. Әр күнің жылы, әр ісің берекелі болсын!','Ескі жылдың жақсысы жаныңызда қалсын, жаңа жыл жаңа қуанышпен келсін. Әр күніңіз жылы, әр ісіңіз берекелі болсын!');
 const btn=(t,n,cl='primary wide')=>`<button class="${cl}" data-n="${n}">${t}</button>`;
 const tag=()=>cfg.to?`<div class="tag">${esc(cfg.to)}</div>`:'';
 
 /* ---- беттер ---- */
 let clock;
-function show(n){
+function show(n,q=0){
  clearInterval(clock);page.onpointermove=null;page.classList.remove('play');document.body.classList.toggle('night',n===5);
- let html=n>1&&n<5?`<div id="meter"><div style="width:${(n-2)*50}%">${flake}</div></div>`:'';
+ let html=n>1&&n<5?`<div id="meter"><div style="width:${n===2?q*20:n*20+20}%">${flake}</div></div>`:'';
  if(n<2)html=`<div class="greet${T(""," siz")}">${santa}${tag()}<h1 tabindex="-1"><span>Жаңа жылың${T('','ыз')}</span> <span style="--delay:.6s">құтты болсын!</span></h1><button class="primary wide" data-n="2" style="--delay:1.2s">Әрі қарай</button></div>`;
- if(n===2)html+=santa+`<h1 tabindex="-1">2027 жылы бақытты ${T('боласың','боласыз')} ба?</h1><div class="pair">${btn('Иә',3,'primary')}<button id="no" class="soft">Жоқ</button></div>`;
- if(n===3)html+=`<h1 tabindex="-1">Шыршаның шамдарын жақ${T('','ыңыз')}</h1><div class="tree">${treeSvg}${wishes().map((w,i)=>`<button class="bulb" data-i="${i}" aria-label="${i+1}-шам" style="left:${w[0]}%;top:${w[1]}%;--c:${w[2]};--delay:${i*.25}s"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><g stroke="#4a2c1b" stroke-width="2.600"><path d="M13 4h8v6h-8Z" fill="#e0a21b"/><circle class="ball" cx="17" cy="23" r="13"/></g><path d="M10 21q1-6 6-7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg></button>`).join('')}</div><p class="wish" aria-live="polite"><span>Әр шамда бір тілек бар</span></p><div id="next">${btn('← Артқа',2,'back')}</div>`;
+ if(n===2)html+=santa+`<h1 tabindex="-1">${questions()[q]}</h1><div class="pair"><button class="primary" data-n="${q<3?2:3}" data-q="${q<3?q+1:0}">Иә</button><button id="no" class="soft">Жоқ</button></div>`;
+ if(n===3)html+=`<h1 tabindex="-1">Шыршаның шамдарын ${T('жақ','жағыңыз')}</h1><div class="tree">${treeSvg}${wishes().map((w,i)=>`<button class="bulb" data-i="${i}" aria-label="${i+1}-шам" style="left:${w[0]}%;top:${w[1]}%;--c:${w[2]};--delay:${i*.25}s"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><g stroke="#4a2c1b" stroke-width="2.600"><path d="M13 4h8v6h-8Z" fill="#e0a21b"/><circle class="ball" cx="17" cy="23" r="13"/></g><path d="M10 21q1-6 6-7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg></button>`).join('')}</div><p class="wish" aria-live="polite"><span>Әр шамда бір тілек бар</span></p><div id="next">${btn('← Артқа',2,'back')}</div>`;
  if(n===4)html+=`<h1 tabindex="-1">Бір сыйлықты таңда${T('','ңыз')}</h1><div class="gifts">${[['#d8304a','#ffe9b8'],['#2a8a68','#f6c9cf'],['#5fa9da','#fff3e0'],['#edb230','#d8304a']].map((g,i)=>`<button class="gift" aria-label="${i+1}-сыйлық">${giftSvg(...g)}</button>`).join('')}</div><div id="next" aria-live="polite">${btn('← Артқа',3,'back')}</div>`;
  if(n===5)html=`${tag()}<h1 tabindex="-1"></h1><div class="count" role="timer"></div><p class="letter">${esc(cfg.text||letter())}</p>${cfg.from?`<p class="sign">${esc(cfg.from)}</p>`:''}<button class="primary wide" id="openShare" style="margin-top:0">Басқа адамға жіберу</button>${btn('Басынан көру',1,'back')}`;
  page.innerHTML=html;page.style.animation='none';void page.offsetWidth;page.style.animation='';
  if(n===0)frost();else{page.classList.add('play');page.querySelector('h1').focus({preventScroll:true});scrollTo(0,0)}
  if(n===2)dodge();if(n===3){burst();tree()}if(n===4)gifts();if(n===5)finale();
 }
-page.onclick=e=>{const b=e.target.closest('[data-n]');if(b){bell(N[2]);show(+b.dataset.n)}};
+page.onclick=e=>{const b=e.target.closest('[data-n]');if(b){bell(N[2]);show(+b.dataset.n,+(b.dataset.q||0))}};
 
 function tree(){const w=wishes(),out=page.querySelector('.wish');let lit=0;
  page.querySelectorAll('.bulb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;out.innerHTML=`<span>${w[i][3]}</span>`;bell(N[i]);
