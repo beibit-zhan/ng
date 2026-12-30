@@ -95,12 +95,6 @@ p{color:var(--soft);margin:8px 0 20px;line-height:1.5;text-wrap:pretty}
 .count b{display:block;font-size:29px;line-height:1.1;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
 .letter{font-size:17px;color:var(--ink);white-space:pre-line}.sign{font:italic bold 23px Georgia,serif;color:var(--red);margin:-6px 0 20px}
 body{position:relative}.by{position:absolute;right:max(18px,3vw);bottom:9px;z-index:4;margin:0;pointer-events:none;font:italic bold 19px/1.2 Georgia,serif;color:#1d4236;transition:color 1.4s}.night .by{color:#ffe9dc}
-dialog{background:#fffdfb;border:0;border-radius:25px;padding:28px;width:min(440px,94vw);max-height:92svh;color:var(--ink)}
-dialog::backdrop{background:#0d2a2299}h2{margin:0 0 12px;font-size:24px;font-weight:900;letter-spacing:-.5px}
-label{display:block;font-size:14px;margin:13px 0}
-input:not([type=radio]),textarea{display:block;width:100%;background:#fff;border:1px solid #bcd3ca;padding:11px;border-radius:12px;margin-top:5px;font-size:16px}
-textarea{resize:vertical;min-height:84px}fieldset{border:0;padding:0;margin:13px 0;display:flex;gap:18px;font-size:15px}fieldset label{margin:0;font-size:15px}input[type=radio]{accent-color:var(--red)}
-#out{font-size:14px;margin:12px 0 0}#out:empty{display:none}
 .fly{position:fixed;pointer-events:none;bottom:-50px;animation:fly 2.2s forwards;z-index:5;font-style:normal}
 @keyframes fly{to{transform:translate(30px,-110vh) rotate(80deg);opacity:0}}
 @media(max-width:860px){.decor{display:none}}
@@ -126,15 +120,7 @@ textarea{resize:vertical;min-height:84px}fieldset{border:0;padding:0;margin:13px
 <svg class="decor" style="left:14%;bottom:13%;width:88px;transform:rotate(-14deg)" viewBox="0 0 80 110" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M22 100V36Q22 8 45 8T68 36Q67 44 60 44T52 36Q52 24 45 24T38 36V100Q30 107 22 100ZM22 84l16-12M22 62l16-12M23 32l15 2M34 12l6 14M58 13l-7 14"/></svg>
 <section><svg class="paper" viewBox="0 0 448 560" preserveAspectRatio="none" aria-hidden="true"><path id="rim" fill="#fff"/><use href="#rim" transform="translate(12 12) scale(.9464 .9571)" style="fill:none;stroke:var(--edge);stroke-width:1.6;stroke-dasharray:5 5"/></svg><div id="page"></div></section>
 </main>
-<p class="by">by Beibitzhan</p>
-<dialog id="share" aria-labelledby="shareTitle"><form>
-<h2 id="shareTitle">Өз құттықтауыңды жаса</h2>
-<label>Кімге<input name="to" maxlength="40" placeholder="Есімі" autocomplete="off"></label>
-<label>Кімнен<input name="from" maxlength="40" placeholder="Сенің есімің" autocomplete="off"></label>
-<label>Тілегің (бос қалса, дайын мәтін тұрады)<textarea name="text" maxlength="300"></textarea></label>
-<fieldset><label><input type="radio" name="f" value="0"> «Сен» деп</label><label><input type="radio" name="f" value="1" checked> «Сіз» деп</label></fieldset>
-<button class="primary wide">Сілтемені көшіру</button><button type="button" class="soft wide" id="closeShare">Жабу</button>
-<p id="out" role="status"></p></form></dialog>
+<p class="by">Құрметпен, Бейбітжан</p>
 <script>
 const $=s=>document.querySelector(s),page=$('#page'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NEW_YEAR=new Date(2027,0,1).getTime();   // жаңа жыл сағаты
@@ -257,7 +243,7 @@ function show(n,q=0){
  if(n===2)html+=askArt[q]+`<h1 tabindex="-1">${questions()[q]}</h1><div class="pair"><button class="primary" data-n="${q<3?2:3}" data-q="${q<3?q+1:0}">Иә</button><button id="no" class="soft">Жоқ</button></div>`;
  if(n===3)html+=`<h1 tabindex="-1">Шыршаның шамдарын ${T('жақ','жағыңыз')}</h1><div class="tree">${treeSvg}${wishes().map((w,i)=>`<button class="bulb" data-i="${i}" aria-label="${i+1}-шам" style="left:${w[0]}%;top:${w[1]}%;--c:${w[2]};--delay:${i*.25}s"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><g stroke="#4a2c1b" stroke-width="2.600"><path d="M13 4h8v6h-8Z" fill="#e0a21b"/><circle class="ball" cx="17" cy="23" r="13"/></g><path d="M10 21q1-6 6-7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg></button>`).join('')}</div><p class="wish" aria-live="polite"><span>Әр шамда бір тілек бар</span></p><div id="next">${btn('← Артқа',2,'back')}</div>`;
  if(n===4)html+=`<h1 tabindex="-1">Бір сыйлықты таңда${T('','ңыз')}</h1><div class="gifts">${[['#d8304a','#ffe9b8'],['#2a8a68','#f6c9cf'],['#5fa9da','#fff3e0'],['#edb230','#d8304a']].map((g,i)=>`<button class="gift" aria-label="${i+1}-сыйлық">${giftSvg(...g)}</button>`).join('')}</div><div id="next" aria-live="polite">${btn('← Артқа',3,'back')}</div>`;
- if(n===5)html=`${tag()}<h1 tabindex="-1"></h1><div class="count" role="timer"></div><p class="letter">${esc(cfg.text||letter())}</p>${cfg.from?`<p class="sign">${esc(cfg.from)}</p>`:''}<button class="primary wide" id="openShare" style="margin-top:0">Басқа адамға жіберу</button>${btn('Басынан көру',1,'back')}`;
+ if(n===5)html=`${tag()}<h1 tabindex="-1"></h1><div class="count" role="timer"></div><p class="letter">${esc(cfg.text||letter())}</p>${cfg.from?`<p class="sign">${esc(cfg.from)}</p>`:''}${btn('Басынан көру',1)}`;
  page.innerHTML=html;page.style.animation='none';void page.offsetWidth;page.style.animation='';
  if(n===0)frost();else{page.classList.add('play');page.querySelector('h1').focus({preventScroll:true});scrollTo(0,0)}
  if(n===2)dodge();if(n===3){burst();tree()}if(n===4)gifts();if(n===5)finale();
@@ -276,7 +262,7 @@ function finale(){const h=page.querySelector('h1'),c=page.querySelector('.count'
  const tick=()=>{let s=Math.ceil((NEW_YEAR-Date.now())/1000);const came=s<=0;
   if(came!==state){h.textContent=came?'2027 жыл бақыт әкелсін!':'2027 жылға дейін';c.hidden=came;c.style.display=came?'none':'';if(came&&state===false){chord();burst()}state=came}
   if(!came)c.innerHTML=[[s/86400,'күн'],[s/3600%24,'сағат'],[s/60%60,'минут'],[s%60,'секунд']].map(([v,l])=>`<div><b>${String(Math.floor(v)).padStart(2,'0')}</b>${l}</div>`).join('')};
- tick();clock=setInterval(tick,1000);$('#openShare').onclick=()=>{$('#out').textContent='';$('#share').showModal()}}
+ tick();clock=setInterval(tick,1000)}
 
 /* «Жоқ» батырмасы қашады */
 function dodge(){const no=$('#no'),yes=page.querySelector('.pair .primary');let dx=0,dy=0;
@@ -326,12 +312,6 @@ function frost(){
  function loop(t){const dt=Math.min(.05,(t-prev)/1000);prev=t;if(document.body.classList.contains('night')&&t>next){boom();next=t+650+Math.random()*700}draw(dt);requestAnimationFrame(loop)}
  addEventListener('resize',size);size();if(!calm)requestAnimationFrame(loop)})();
 
-/* ---- жеке сілтеме ---- */
-$('#closeShare').onclick=()=>$('#share').close();
-$('#share form').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),o={};for(const k in cfg)if(d[k]?.trim())o[k]=d[k].trim();
- const url=location.href.split('#')[0]+'#s='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),out=$('#out');
- const extra=location.protocol==='file:'?' Бет әзірге компьютерде ғана тұр, сондықтан сілтеме басқа адамда ашылмайды.':'';
- try{await navigator.clipboard.writeText(url);out.textContent='Сілтеме көшірілді.'+extra}catch{out.innerHTML='Мына сілтемені көшіріп ал:<textarea readonly></textarea>';out.lastChild.value=url;out.lastChild.select()}};
 addEventListener('hashchange',()=>location.reload());
 show(0);
 </script>
