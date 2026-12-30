@@ -222,7 +222,7 @@ function burst(){const g=['★','♥','❄\uFE0E'],c=['#e0a21b','#d0263f','#1f6b
 /* ---- қырау басқан терезе ---- */
 function frost(){
  const c=document.createElement('canvas'),card=$('section');c.id='scratch';c.tabIndex=0;c.setAttribute('role','img');
- c.setAttribute('aria-label','Қырау басқан терезе. Саусақпен сипап немесе бағыттауыш пернелерді басып аш.');$('main').append(c);card.inert=true;
+ c.setAttribute('aria-label','Өшір мені. Қырау басқан терезе. Саусақпен сипап немесе бағыттауыш пернелерді басып аш.');$('main').append(c);card.inert=true;
  const x=c.getContext('2d',{willReadFrequently:true});let w,h,brush,last,active=null,done=false,row=0,touched=false,moves=0;
  function fern(a,b,ang,len,depth){if(len<5)return;const ex=a+Math.cos(ang)*len,ey=b+Math.sin(ang)*len;x.lineWidth=Math.max(.7,depth*.7);x.beginPath();x.moveTo(a,b);x.lineTo(ex,ey);x.stroke();
   if(!depth)return;for(let i=1;i<=5;i++){const t=i/5.5,px=a+(ex-a)*t,py=b+(ey-b)*t,l=len*.42*(1.1-t*.75);fern(px,py,ang+.95,l,depth-1);fern(px,py,ang-.95,l,depth-1)}}
@@ -233,9 +233,9 @@ function frost(){
   x.textAlign='center';x.textBaseline='middle';
   for(let j=0;j<w*h/9500;j++){const a=Math.random()*w,b=Math.random()*h;if(Math.abs(a-w/2)<175&&Math.abs(b-h/2)<110)continue;x.fillStyle='#ffffffa6';x.beginPath();x.arc(a,b,1+Math.random()*3,0,7);x.fill()}
   x.save();x.translate(w/2,h/2-76);x.strokeStyle='#fff';x.lineWidth=3.5;for(let k=0;k<6;k++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-25);x.moveTo(-6,-22);x.lineTo(0,-16);x.lineTo(6,-22);x.stroke()}x.restore();
-  x.fillStyle='#23496b';x.font=`900 ${Math.min(42,w/10)}px "Nunito Variable",sans-serif`;x.fillText(T('Терезені сүрт','Терезені сүртіңіз'),w/2,h/2);
+  x.fillStyle='#23496b';x.font=`900 ${Math.min(42,w/10)}px "Nunito Variable",sans-serif`;x.fillText(T('Өшір мені','Мені өшіріңіз'),w/2,h/2);
   x.font='700 16px "Nunito Variable",sans-serif';x.fillText(matchMedia('(pointer:coarse)').matches?T('Қырауды саусағыңмен сипа','Қырауды саусағыңызбен сипаңыз'):T('Тінтуірді басып тұрып, қырауды тазала','Тінтуірді басып тұрып, қырауды тазалаңыз'),w/2,h/2+46)}
- paint();document.fonts.load('900 40px "Nunito Variable"','Терезені сүртң').then(()=>{if(!touched)paint()});
+ paint();document.fonts.load('900 40px "Nunito Variable"','Өшір менің').then(()=>{if(!touched)paint()});
  const ob=new ResizeObserver(()=>{if(w!==c.clientWidth||h!==c.clientHeight)paint()});ob.observe(c);
  function stroke(a,b){touched=true;x.globalCompositeOperation='destination-out';x.strokeStyle='#000';x.lineWidth=brush;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.globalCompositeOperation='source-over'}
  function check(){if(done)return;const W=c.width,data=x.getImageData(0,0,W,c.height).data;let blank=0,n=0;for(let b=4;b<c.height;b+=14)for(let a=4;a<W;a+=14){n++;if(data[4*(b*W+a)+3]<100)blank++}
