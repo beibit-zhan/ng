@@ -206,10 +206,28 @@ $('#rim').setAttribute('d',rim+'Z');
 
 /* ---- дыбыс: қоңырау үні ---- */
 let ac,soundOn=true;
-function bell(freq,at=0,vol=.12){if(!soundOn)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+at;for(const [m,v] of [[1,1],[2.76,.35],[5.4,.12]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=freq*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+1.5/m+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2)}}catch{}}
+function wake(){ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume();return ac}
+function bell(freq,at=0,vol=.12){if(!soundOn)return;try{wake();const t=ac.currentTime+at;for(const [m,v] of [[1,1],[2.76,.35],[5.4,.12]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=freq*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+1.5/m+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2)}}catch{}}
 const N=[523.25,587.33,659.25,783.99,880,1046.5];
 const chord=()=>[0,2,3,5].forEach((n,i)=>bell(N[n],i*.11));
-$('#sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.setAttribute('aria-pressed',soundOn);if(soundOn)bell(N[3])};
+/* ---- фондық әуен: музыкалық сандықша, 3/4 ---- */
+const MUSIC_VOLUME=.55, BEAT=.62;
+const CH={C:[48,55,64],Am:[45,52,60],F:[41,53,60],G:[43,50,59],Em:[40,52,59],Dm:[38,53,57]};
+const TUNE=[['C',76,2,79,1],['Am',81,2,76,1],['F',77,1,81,1,84,1],['G',83,2,79,1],['C',79,2,76,1],['Em',79,1,83,1,79,1],['F',81,2,77,1],['G',79,3],
+ ['Am',84,2,83,1],['Em',83,1,79,1,76,1],['F',81,2,84,1],['C',79,3],['Dm',77,1,81,1,77,1],['G',74,1,77,1,74,1],['C',76,1,79,1,84,1],['C',84,3]];
+let music,musicTimer,bar=0,barAt=0;
+function pluck(m,t,vol,len){const f=440*2**((m-69)/12);for(const [k,v,d] of [[1,1,1],[2,.22,.6],[4,.07,.3]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len*d);o.connect(g).connect(music);o.start(t);o.stop(t+len*d+.05)}}
+function fillMusic(){while(barAt<ac.currentTime+1.2){const [c,...n]=TUNE[bar%TUNE.length];CH[c].forEach((m,i)=>pluck(m,barAt+i*BEAT,i?.055:.085,2.4));
+  let b=0;for(let i=0;i<n.length;i+=2){pluck(n[i],barAt+b*BEAT,.1,1.6+n[i+1]*.5);b+=n[i+1]}bar++;barAt+=3*BEAT}}
+function playMusic(){if(!soundOn||musicTimer||!document.body.classList.contains('open'))return;try{wake();
+  if(!music){music=ac.createGain();music.gain.value=0;const echo=ac.createDelay(1),back=ac.createGain(),soft=ac.createBiquadFilter();echo.delayTime.value=BEAT/2;back.gain.value=.3;soft.type='lowpass';soft.frequency.value=1800;music.connect(ac.destination);music.connect(soft).connect(echo);echo.connect(back).connect(ac.destination);back.connect(echo)}
+  const t=ac.currentTime;music.gain.cancelScheduledValues(t);music.gain.setValueAtTime(music.gain.value,t);music.gain.linearRampToValueAtTime(MUSIC_VOLUME,t+5);
+  barAt=t+.5;fillMusic();musicTimer=setInterval(fillMusic,250)}catch{}}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null;if(music){const t=ac.currentTime;music.gain.cancelScheduledValues(t);music.gain.setValueAtTime(music.gain.value,t);music.gain.linearRampToValueAtTime(0,t+.4)}}
+$('#sound').onclick=e=>{soundOn=!soundOn;e.currentTarget.setAttribute('aria-pressed',soundOn);if(soundOn){bell(N[3]);playMusic()}else stopMusic()};
+/* браузер дыбысты адам экранға тигеннен кейін ғана рұқсат етеді */
+for(const t of ['pointerup','touchend','click','keydown'])addEventListener(t,()=>{if(soundOn)try{wake()}catch{}},true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 
 /* ---- мәтіндер ---- */
 const wishes=()=>[
@@ -302,7 +320,7 @@ function frost(){
  const ob=new ResizeObserver(()=>{if(w!==c.clientWidth||h!==c.clientHeight)paint()});ob.observe(c);
  function stroke(a,b){touched=true;x.globalCompositeOperation='destination-out';x.strokeStyle='#000';x.lineWidth=brush;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.globalCompositeOperation='source-over'}
  function check(){if(done)return;const W=c.width,data=x.getImageData(0,0,W,c.height).data;let blank=0,n=0;for(let b=4;b<c.height;b+=14)for(let a=4;a<W;a+=14){n++;if(data[4*(b*W+a)+3]<100)blank++}
-  if(blank/n<.3)return;done=true;ob.disconnect();c.style.opacity=0;c.style.pointerEvents='none';card.inert=false;document.body.classList.add('open');
+  if(blank/n<.3)return;done=true;ob.disconnect();c.style.opacity=0;c.style.pointerEvents='none';card.inert=false;document.body.classList.add('open');playMusic();
   setTimeout(()=>{faded=true;page.classList.add('play');chord();page.querySelector('h1').focus({preventScroll:true});clear()},calm?0:300)}
  let faded=false;function clear(){if(faded&&active===null)c.remove()}
  const pt=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
